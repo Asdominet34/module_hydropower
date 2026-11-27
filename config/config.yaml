@@ -17,5 +17,3 @@ powerplants:
 smoothing_hours: "72h"
 inflow:
   source: era5  # era5 | glofas
-  glofas:
-    search_window_cells: 1  # 3x3 GloFAS cells around each powerplant

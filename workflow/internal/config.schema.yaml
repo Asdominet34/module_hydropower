@@ -122,37 +122,19 @@ properties:
     type: object
     default:
       source: era5
-      glofas:
-        search_window_cells: 1
     properties:
       source:
         description: |
           - era5: ERA5 runoff aggregated over the HydroBASINS upstream of each powerplant (via atlite).
-          - glofas: GloFAS v4.0 river discharge at the river cell next to each powerplant.
-            Downloaded from the Copernicus Early Warning Data Store (EWDS): requires an EWDS account
-            and the acceptance of the dataset licence.
+          - glofas: GloFAS v4.0 river discharge at the grid cell nearest to each powerplant (via atlite).
+            Downloaded from the Copernicus Early Warning Data Store (EWDS): requires the acceptance of
+            the dataset licence. The nearest cell is not always on the river of the powerplant:
+            snapping powerplants to the GloFAS river network is planned (see issue #26).
         type: string
         enum:
           - era5
           - glofas
         default: era5
-      glofas:
-        description: Settings for the 'glofas' inflow source.
-        type: object
-        default:
-          search_window_cells: 1
-        properties:
-          search_window_cells:
-            description: >
-              Each powerplant takes the discharge of the GloFAS cell (0.05 deg) with the largest upstream
-              area within a square window of +-n cells around the cell nearest to it (n=1: 3x3 cells).
-              0 uses the nearest cell only. This is a simple approximation of the river location,
-              to be replaced by a more precise river snapping (see issue #26).
-            type: integer
-            minimum: 0
-            maximum: 5
-            default: 1
-        additionalProperties: false
     required:
       - source
     additionalProperties: false

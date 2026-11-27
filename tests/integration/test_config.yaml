@@ -42,5 +42,3 @@ module_hydropower_glofas:
   smoothing_hours: "72h"
   inflow:
     source: glofas
-    glofas:
-      search_window_cells: 1
