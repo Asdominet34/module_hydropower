@@ -32,7 +32,7 @@ rule download_basin:
             continent=wc.continent
         ),
     message:
-        "Downloading HydroBASINS file for '{wildcards.continent}'."
+        "Downloading HydroBASINS [{wildcards}]."
     shell:
         'curl -fsSLo {output.path:q} "{params.url}" 2>{log:q}'
 
@@ -54,12 +54,11 @@ rule download_cutout:
         "../envs/module.yaml"
     params:
         crs=internal["era5_crs"],
-        module=lambda wc: wc.inflow_source,
         feature=lambda wc: internal["cutout"][wc.inflow_source]["feature"],
         dx=lambda wc: internal["cutout"][wc.inflow_source]["dx"],
         start_year=config["years"]["start"],
         end_year=config["years"]["end"],
     message:
-        "Downloading {wildcards.inflow_source} cutout from {params.start_year}-01-01 to {params.end_year}-12-31."
+        "Downloading cutout [{params.start_year}, {params.end_year}) [{wildcards}]."
     script:
         "../scripts/download_cutout.py"

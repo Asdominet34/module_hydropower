@@ -24,10 +24,7 @@ def build_request(case: str):
 
 @pytest.mark.parametrize("case", ["MEX", "MNE", "europe"])
 def test_full_run(user_path: Path, case: str):
-    """Test a full request of categories a given setup can give.
-
-    NNN-aggregated-adjusted is often the most holistic case.
-    """
+    """Test a full request of categories a given setup can give."""
     request = build_request(case)
 
     assert subprocess.run(

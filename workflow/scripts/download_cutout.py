@@ -77,7 +77,7 @@ if __name__ == "__main__":
     download_cutout(
         input_shapes=snakemake.input.shapes,
         crs=snakemake.params.crs,
-        module=snakemake.params.module,
+        module=snakemake.wildcards.inflow_source,
         feature=snakemake.params.feature,
         dx=snakemake.params.dx,
         start_year=snakemake.params.start_year,
@@ -88,6 +88,6 @@ if __name__ == "__main__":
         shapes_file=snakemake.input.shapes,
         cutout_file=snakemake.output.cutout,
         crs=snakemake.params.crs,
-        module=snakemake.params.module,
+        module=snakemake.wildcards.inflow_source,
         path=snakemake.output.plot,
     )

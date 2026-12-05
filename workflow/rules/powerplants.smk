@@ -21,7 +21,7 @@ rule powerplants_adjust_location:
         crs=config["crs"],
         basin_adjustment=config["powerplants"]["basin_adjustment"],
     message:
-        "Adjusting hydro powerplant location to the nearest shape and basin."
+        "Adjusting hydro powerplant locations [{wildcards}]."
     script:
         "../scripts/powerplants_adjust_location.py"
 
@@ -40,7 +40,7 @@ rule powerplants_get_inflow_m3_era5:
     params:
         smoothing_hours=config["inflow"].get("smoothing_hours"),
     message:
-        "Calculating hydro powerplant inflow in m3 from ERA5 runoff."
+        "Calculating hydro powerplant m3 inflow using ERA5 runoff [{wildcards}]."
     script:
         "../scripts/powerplants_get_inflow_m3_era5.py"
 
@@ -56,7 +56,7 @@ rule powerplants_get_inflow_m3_glofas:
     conda:
         "../envs/module.yaml"
     message:
-        "Calculating hydro powerplant inflow in m3 from GloFAS river discharge."
+        "Calculating hydro powerplant m3 inflow using GloFAS river discharge [{wildcards}]."
     script:
         "../scripts/powerplants_get_inflow_m3_glofas.py"
 
@@ -80,7 +80,7 @@ rule powerplants_get_inflow_mwh:
         pu_factor_range=internal["pu_factor_range"],
         technology_mapping=config["powerplants"]["technology_mapping"],
     message:
-        "Calculating powerplant generation in MWh and applying corrections using historical data."
+        "Estimating powerplant MWh inflow using annual statistics [{wildcards}]."
     script:
         "../scripts/powerplants_get_inflow_mwh.py"
 
@@ -105,6 +105,6 @@ rule powerplants_get_pu_per_shape:
     params:
         technology_mapping=config["powerplants"]["technology_mapping"],
     message:
-        "Calculating aggregated per-unit timeseries per shape for '{wildcards.plant_type}'."
+        "Calculating aggregated p.u. powerplant timeseries [{wildcards}]."
     script:
         "../scripts/powerplants_get_pu_per_shape.py"
