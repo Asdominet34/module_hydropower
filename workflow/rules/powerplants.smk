@@ -30,28 +30,27 @@ rule powerplants_get_inflow_m3_era5:
     input:
         adjusted_powerplants=rules.powerplants_adjust_location.output.adjusted_powerplants,
         basins=f"<resources>/automatic/hydrobasins/global_{config["pfafstetter_level"]}.parquet",
-        shapes="<shapes>",
-        cutout=rules.download_cutout.output.cutout,
+        cutout="<resources>/automatic/shapes/{shapes}/cutout/era5.nc",
     output:
-        inflow="<resources>/automatic/shapes/{shapes}/disaggregated/inflow_m3_era5.parquet",
+        inflow="<resources>/automatic/shapes/{shapes}/inflow_m3/era5.parquet",
     log:
         "<logs>/{shapes}/powerplants_get_inflow_m3_era5.log",
     conda:
         "../envs/module.yaml"
     params:
-        smoothing_hours=config["smoothing_hours"],
+        smoothing_hours=config["inflow"].get("smoothing_hours"),
     message:
         "Calculating hydro powerplant inflow in m3 from ERA5 runoff."
     script:
-        "../scripts/powerplants_get_inflow_m3.py"
+        "../scripts/powerplants_get_inflow_m3_era5.py"
 
 
 rule powerplants_get_inflow_m3_glofas:
     input:
         adjusted_powerplants=rules.powerplants_adjust_location.output.adjusted_powerplants,
-        cutout=rules.download_cutout_glofas.output.cutout,
+        cutout="<resources>/automatic/shapes/{shapes}/cutout/glofas.nc",
     output:
-        inflow="<resources>/automatic/shapes/{shapes}/disaggregated/inflow_m3_glofas.parquet",
+        inflow="<resources>/automatic/shapes/{shapes}/inflow_m3/glofas.parquet",
     log:
         "<logs>/{shapes}/powerplants_get_inflow_m3_glofas.log",
     conda:

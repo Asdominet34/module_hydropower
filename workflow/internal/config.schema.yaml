@@ -7,7 +7,7 @@ required:
   - years
   - powerplants
   - crs
-  - smoothing_hours
+  - inflow
 properties:
   pfafstetter_level:
     description: >
@@ -110,18 +110,9 @@ properties:
       - projected
       - geographic
     additionalProperties: false  # Ensures no extra properties in "crs"
-  smoothing_hours:
-    description: >
-      Number of hours to use for smoothing the resulting timeseries in the form 'xh' (e.g., 168h, 24h).
-      '1h' will result in no smoothing.
-      Only applies to the 'era5' inflow source: GloFAS discharge is already routed along the river network.
-    type: string
-    pattern: ^(?!0h$)\d+h$
   inflow:
-    description: Source of the water inflow timeseries of each powerplant.
+    description: Source of the water inflow timeseries of each powerplant, and its settings.
     type: object
-    default:
-      source: era5
     properties:
       source:
         description: |
@@ -134,7 +125,20 @@ properties:
         enum:
           - era5
           - glofas
-        default: era5
+      smoothing_hours:
+        description: >
+          Number of hours to use for smoothing the resulting timeseries in the form 'xh' (e.g., 168h, 24h).
+          '1h' will result in no smoothing.
+          Only required by the 'era5' source.
+        type: string
+        pattern: ^(?!0h$)\d+h$
     required:
       - source
+    if:
+      properties:
+        source:
+          const: era5
+    then:
+      required:
+        - smoothing_hours
     additionalProperties: false

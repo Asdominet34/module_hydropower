@@ -14,6 +14,6 @@ powerplants:
     buffer_radius: 1000  # epsg:3857 is in meters
     max_outside: 50
     max_dropped: 30
-smoothing_hours: "72h"
 inflow:
   source: era5  # era5 | glofas
+  smoothing_hours: "72h"  # era5 only

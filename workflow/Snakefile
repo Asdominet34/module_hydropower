@@ -19,6 +19,10 @@ pathvars:
     aggregated_inflow_pu="<results>/{shapes}/aggregated/{plant_type}_inflow_pu.parquet",
 
 
+wildcard_constraints:
+    inflow_source="|".join(["era5", "glofas"]),
+
+
 # Load the example configuration. This will be overridden by users.
 configfile: workflow.source_path("../config/config.yaml")
 
@@ -40,6 +44,7 @@ include: "rules/powerplants.smk"
 
 
 # Add all files to be delivered alongside the workflow here
+workflow.source_path("scripts/_inflow_m3.py")
 workflow.source_path("scripts/_plots.py")
 workflow.source_path("scripts/_schemas.py")
 

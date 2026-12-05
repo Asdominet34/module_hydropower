@@ -41,56 +41,25 @@ rule download_cutout:
     input:
         shapes="<shapes>",
     output:
-        cutout="<resources>/automatic/shapes/{shapes}/cutout.nc",
+        cutout="<resources>/automatic/shapes/{shapes}/cutout/{inflow_source}.nc",
         plot=report(
-            "<resources>/automatic/shapes/{shapes}/cutout.png",
+            "<resources>/automatic/shapes/{shapes}/cutout/{inflow_source}.png",
             caption="../report/cutout.rst",
             category="Hydropower module",
         ),
     log:
-        "<logs>/{shapes}/download_cutout.log",
+        "<logs>/{shapes}/download_cutout_{inflow_source}.log",
     localrule: True
     conda:
         "../envs/module.yaml"
     params:
         crs=internal["era5_crs"],
-        module="era5",
-        feature="runoff",
-        dx=internal["cutout_dx"]["era5"],
-        padding=0,
+        module=lambda wc: wc.inflow_source,
+        feature=lambda wc: internal["cutout"][wc.inflow_source]["feature"],
+        dx=lambda wc: internal["cutout"][wc.inflow_source]["dx"],
         start_year=config["years"]["start"],
         end_year=config["years"]["end"],
     message:
-        "Downloading runoff cutout from {params.start_year}-01-01 to {params.end_year}-12-31."
-    script:
-        "../scripts/download_cutout.py"
-
-
-rule download_cutout_glofas:
-    input:
-        shapes="<shapes>",
-    output:
-        cutout="<resources>/automatic/shapes/{shapes}/cutout_glofas.nc",
-        plot=report(
-            "<resources>/automatic/shapes/{shapes}/cutout_glofas.png",
-            caption="../report/cutout_glofas.rst",
-            category="Hydropower module",
-        ),
-    log:
-        "<logs>/{shapes}/download_cutout_glofas.log",
-    localrule: True
-    conda:
-        "../envs/module.yaml"
-    params:
-        crs=internal["era5_crs"],
-        module="glofas",
-        feature="discharge",
-        dx=internal["cutout_dx"]["glofas"],
-        # One cell around the shapes, so that powerplants at their border have their nearest cell
-        padding=internal["cutout_dx"]["glofas"],
-        start_year=config["years"]["start"],
-        end_year=config["years"]["end"],
-    message:
-        "Downloading GloFAS river discharge cutout from {params.start_year}-01-01 to {params.end_year}-12-31."
+        "Downloading {wildcards.inflow_source} cutout from {params.start_year}-01-01 to {params.end_year}-12-31."
     script:
         "../scripts/download_cutout.py"

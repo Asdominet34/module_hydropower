@@ -34,12 +34,13 @@ def download_cutout(
     module: str,
     feature: str,
     dx: float,
-    padding: float,
     start_year: int,
     end_year: int,
     output_netcdf: str,
 ):
     """Download one feature of an atlite dataset module for the area of the shapes.
+
+    The cutout is padded by one grid cell to diminish issues near its border.
 
     Args:
         input_shapes (str): user shapes.
@@ -47,7 +48,6 @@ def download_cutout(
         module (str): atlite dataset module ('era5' or 'glofas').
         feature (str): atlite feature to download ('runoff' or 'discharge').
         dx (float): grid spacing of the cutout [deg].
-        padding (float): margin around the bounds of the shapes [deg].
         start_year (int): first year to download.
         end_year (int): year after the last one to download.
         output_netcdf (str): resulting cutout file.
@@ -62,8 +62,8 @@ def download_cutout(
     cutout = atlite.Cutout(
         path=output_netcdf,
         module=[module],
-        x=slice(bounds[0] - padding, bounds[2] + padding),
-        y=slice(bounds[1] - padding, bounds[3] + padding),
+        x=slice(bounds[0] - dx, bounds[2] + dx),
+        y=slice(bounds[1] - dx, bounds[3] + dx),
         dx=dx,
         dy=dx,
         time=slice(f"{start_year}-01-01", f"{end_year - 1}-12-31"),
@@ -80,7 +80,6 @@ if __name__ == "__main__":
         module=snakemake.params.module,
         feature=snakemake.params.feature,
         dx=snakemake.params.dx,
-        padding=snakemake.params.padding,
         start_year=snakemake.params.start_year,
         end_year=snakemake.params.end_year,
         output_netcdf=snakemake.output.cutout,

@@ -7,6 +7,20 @@ A module to calculate hydropower inflow timeseries for facilities around the glo
   <img src="./figures/reservoir_inflow_pu.png" width="80%">
 </p>
 
+
+> [!NOTE]
+> This module needs a valid API key for the Copernicus Climate Change Service [Climate Data Store](https://cds.climate.copernicus.eu/how-to-api) (CDS) on your computer.
+> Please follow their instructions on how to obtain your API key.
+> Additionally, you may need to accept the licence of the [GloFAS historical dataset](https://ewds.climate.copernicus.eu/datasets/cems-glofas-historical), with the same CDS account.
+
+> [!CAUTION]
+> Please be aware of the following limitations.
+>
+> 1. The module assumes the polygons and and powerplants provided by the user correspond to national totals, meaning that (for now) the module **will not adequately process subnational cases unless the total national polygon is provided**.
+> 2. The module adjusts inflow timeseries using aggregate national yearly energy generation statistics, which is later disaggregated per powerplant according to its national capacity share.
+> This approach is a **heuristic**.
+
+
 ## About
 <!-- Please do not modify this templated section -->
 
@@ -34,11 +48,9 @@ Data processing steps:
 
 3. If requested, [EIA](https://www.eia.gov/international/) statistics of national hydropower generation are downloaded and harmonised to a standardised schema.
 Users may decide to replace this data with their own, or to adjust it slightly (see the [interfacing](#input--output-structure)).
-4. User provided shapes, powerplants and configuration are used to construct inflow timeseries per powerplant, from one of two sources (`inflow.source` in the configuration):
-    - `era5` (default): ERA5 runoff from the [Copernicus Data Store](https://cds.climate.copernicus.eu/), aggregated over the HydroBASINS upstream of each powerplant with the [`atlite` library](https://github.com/PyPSA/atlite).
-    - `glofas`: daily river discharge of the [GloFAS](https://ewds.climate.copernicus.eu/datasets/cems-glofas-historical) v4.0 reanalysis, from the Copernicus Early Warning Data Store (EWDS), at the grid cell nearest to each powerplant, with the [`atlite` library](https://github.com/PyPSA/atlite).
-    Daily values are interpolated to hourly ones.
-    The nearest cell is not always on the river of the powerplant: snapping powerplants to the GloFAS river network is planned (see issue [#26](https://github.com/modelblocks-org/module_hydropower/issues/26)).
+4. User provided shapes, powerplants and configuration are used to construct inflow timeseries per powerplant via the [`atlite` library](https://github.com/PyPSA/atlite) using the gridcell nearest to each powerplant. Two methods are available:
+    - [ECMWF Reanalysis v5 (ERA5)](https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels?tab=overview): hourly runoff aggregated over the HydroBASINS upstream of each powerplant, smoothed over a given number of hours (e.g., 72h).
+    - [Global Flood Awareness System (GloFAS)](https://ewds.climate.copernicus.eu/datasets/cems-glofas-historical): daily river discharge reanalysis, interpolated to hourly values.
 5. Inflow timeseries are combined and aggregated to the requested resolution, using the national generation statistics as a guiding normalisation heuristic for total generation.
 6. Per-unit inflow timeseries ($PU_{t,r}$) are produced for each region with available capacity.
 The relation is $InflowMWh_{t,r} = PU_{t,r} \cdot Cap_{r}$, where $Cap_r$ is the capacity per region.
@@ -49,23 +61,11 @@ The relation is $InflowMWh_{t,r} = PU_{t,r} \cdot Cap_{r}$, where $Cap_r$ is the
   <img src="./figures/reservoir_inflow_pu.png" width="60%">
 </p>
 
-> [!CAUTION]
-> Please be aware of the following limitations.
->
-> The module assumes the shapes and powerplants provided by the user correspond to national totals, meaning that (for now) the module **will not adequately process subnational cases unless they are a subset of the total national scope**.
->
-> The module adjusts inflow timeseries using national generation totals as a way to estimate the per-region output in each year.
-> This approach is a **heuristic**.
 
 ## Configuration
 <!-- Please describe how to configure this module below -->
 
 Please consult the configuration [README](./config/README.md) and the [configuration example](./config/config.yaml) for a general overview on the configuration options of this module.
-
-> [!NOTE]
-> Both inflow sources need a Copernicus account and an API key in `~/.cdsapirc` (or in the `CDSAPI_KEY` environment variable).
-> The `glofas` source downloads from the EWDS, whose url `atlite` sets itself, so `~/.cdsapirc` can keep pointing to the Climate Data Store.
-> Before the first download, the licence of the [GloFAS historical dataset](https://ewds.climate.copernicus.eu/datasets/cems-glofas-historical) must be accepted once on its website, with the same account.
 
 ## Input / output structure
 <!-- Please describe input / output file placement below -->

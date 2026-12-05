@@ -17,9 +17,9 @@ module_hydropower:
   crs:
     projected: "epsg:3857"
     geographic: "epsg:4326"
-  smoothing_hours: "72h"
   inflow:
     source: era5
+    smoothing_hours: "72h"
 
 # Same case, with GloFAS river discharge as inflow source
 module_hydropower_glofas:
@@ -39,6 +39,5 @@ module_hydropower_glofas:
   crs:
     projected: "epsg:3857"
     geographic: "epsg:4326"
-  smoothing_hours: "72h"
   inflow:
     source: glofas
