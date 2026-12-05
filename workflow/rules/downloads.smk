@@ -41,14 +41,9 @@ rule download_cutout:
     input:
         shapes="<shapes>",
     output:
-        cutout="<resources>/automatic/shapes/{shapes}/cutout/{inflow_source}.nc",
-        plot=report(
-            "<resources>/automatic/shapes/{shapes}/cutout/{inflow_source}.png",
-            caption="../report/cutout.rst",
-            category="Hydropower module",
-        ),
+        cutout="<resources>/automatic/shapes/{shapes}/cutout/{inflow_source}/{year}.nc",
     log:
-        "<logs>/{shapes}/download_cutout_{inflow_source}.log",
+        "<logs>/{shapes}/download_cutout_{inflow_source}_{year}.log",
     localrule: True
     conda:
         "../envs/module.yaml"
@@ -56,9 +51,7 @@ rule download_cutout:
         crs=internal["era5_crs"],
         feature=lambda wc: internal["cutout"][wc.inflow_source]["feature"],
         dx=lambda wc: internal["cutout"][wc.inflow_source]["dx"],
-        start_year=config["years"]["start"],
-        end_year=config["years"]["end"],
     message:
-        "Downloading cutout [{params.start_year}, {params.end_year}) [{wildcards}]."
+        "Downloading cutout [{wildcards}]."
     script:
         "../scripts/download_cutout.py"

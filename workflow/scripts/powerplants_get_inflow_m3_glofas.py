@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 import _inflow_m3
-import atlite
+import _plots
 
 if TYPE_CHECKING:
     snakemake: Any
@@ -15,7 +15,11 @@ SECONDS_PER_HOUR = 3600
 
 
 def powerplants_get_inflow_m3_glofas(
-    powerplants_file: Path, cutout_file: Path, inflow_file: Path
+    powerplants_file: Path,
+    cutout_files: list[str],
+    shapes_file: Path,
+    inflow_file: Path,
+    plot_file: Path,
 ):
     """Get powerplant inflow from the GloFAS discharge of the nearest grid cell, using 'atlite'.
 
@@ -23,11 +27,13 @@ def powerplants_get_inflow_m3_glofas(
 
     Args:
         powerplants_file (Path): adjusted powerplants file.
-        cutout_file (Path): atlite GloFAS cutout fitting the user shapes.
+        cutout_files (list[str]): yearly atlite GloFAS cutouts fitting the user shapes.
+        shapes_file (Path): user shapes (for the cutout plot).
         inflow_file (Path): resulting water inflow per powerplant [m3 per hour].
+        plot_file (Path): resulting plot of the cutout area over the shapes.
     """
-    cutout = atlite.Cutout(path=cutout_file)
-    assert cutout.crs.is_geographic
+    cutout = _inflow_m3.open_cutout(cutout_files)
+    _plots.plot_cutout(cutout, shapes_file, "GloFAS cutout", plot_file)
     powerplants = _inflow_m3.read_powerplants_for_atlite(powerplants_file, cutout.crs)
 
     # Discharge [m3/s] of the nearest GloFAS cell
@@ -43,6 +49,8 @@ if __name__ == "__main__":
     sys.stderr = open(snakemake.log[0], "w", buffering=1)
     powerplants_get_inflow_m3_glofas(
         powerplants_file=snakemake.input.adjusted_powerplants,
-        cutout_file=snakemake.input.cutout,
+        cutout_files=snakemake.input.cutouts,
+        shapes_file=snakemake.input.shapes,
         inflow_file=snakemake.output.inflow,
+        plot_file=snakemake.output.plot,
     )

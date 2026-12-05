@@ -11,7 +11,7 @@ A module to calculate hydropower inflow timeseries for facilities around the glo
 > [!NOTE]
 > This module needs a valid API key for the Copernicus Climate Change Service [Climate Data Store](https://cds.climate.copernicus.eu/how-to-api) (CDS) on your computer.
 > Please follow their instructions on how to obtain your API key.
-> Additionally, you may need to accept the licence of the [GloFAS historical dataset](https://ewds.climate.copernicus.eu/datasets/cems-glofas-historical), with the same CDS account.
+> Additionally, you may need to accept the licences of the [GloFAS historical dataset](https://ewds.climate.copernicus.eu/datasets/cems-glofas-historical), with the same CDS account.
 
 > [!CAUTION]
 > Please be aware of the following limitations.

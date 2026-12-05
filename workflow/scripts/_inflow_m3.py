@@ -1,11 +1,32 @@
 """Shared steps to obtain the water inflow [m3] of each powerplant with atlite."""
 
+import tempfile
 from pathlib import Path
 
 import _schemas
+import atlite
 import geopandas as gpd
 import pandas as pd
 import xarray as xr
+
+
+def open_cutout(cutout_files: list[str]) -> atlite.Cutout:
+    """Open yearly cutouts lazily as a single atlite cutout covering all their years.
+
+    The data stays in the yearly files and is read in chunks as atlite needs it.
+    Writing a combined file is avoided on purpose: re-compressing the data is very slow.
+
+    Args:
+        cutout_files (list[str]): yearly cutouts of the same inflow source and area.
+
+    Returns:
+        atlite.Cutout: cutout of all the years.
+    """
+    data = xr.open_mfdataset(sorted(cutout_files), combine="by_coords")
+    # atlite only uses 'data' if its path does not exist: the file is never created
+    cutout = atlite.Cutout(path=Path(tempfile.mkdtemp()) / "cutout.nc", data=data)
+    assert cutout.crs.is_geographic
+    return cutout
 
 
 def read_powerplants_for_atlite(powerplants_file: str | Path, crs) -> pd.DataFrame:
