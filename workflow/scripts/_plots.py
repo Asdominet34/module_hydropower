@@ -4,7 +4,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 import geopandas as gpd
-import matplotlib.pyplot as plt
+from matplotlib.figure import Figure
 from shapely.geometry import box
 
 if TYPE_CHECKING:
@@ -24,7 +24,9 @@ def plot_cutout(
     """Plot the area of the cutout over the shapes."""
     shapes = gpd.read_parquet(shapes_file).to_crs(cutout.crs)
 
-    fig, ax = plt.subplots(layout="constrained")
+    # Using Figure sidelines the GUI backend, avoiding some odd dask interactions
+    fig = Figure(layout="constrained")
+    ax = fig.subplots()
     shapes.boundary.plot(ax=ax, color="black")
     gpd.GeoSeries([box(*cutout.bounds)], crs=cutout.crs).boundary.plot(
         ax=ax, color="red", linewidth=1
@@ -32,4 +34,3 @@ def plot_cutout(
 
     ax.set(title=title, xticks=[], yticks=[], xlabel="", ylabel="")
     fig.savefig(path, dpi=200, bbox_inches="tight", pad_inches="layout")
-    plt.close(fig)
